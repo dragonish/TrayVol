@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Build x86
+        run: msbuild TrayVol.sln /m /p:Configuration=Release /p:Platform=x86
+
+      - name: Build x64
+        run: msbuild TrayVol.sln /m /p:Configuration=Release /p:Platform=x64
+
+      - name: Build ARM64
+        run: msbuild TrayVol.sln /m /p:Configuration=Release /p:Platform=ARM64
+
+      - name: Package artifacts
+        id: package
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag -replace '^v', ''
+          $targets = [ordered]@{
+            x86   = 'Release\Win32\TrayVol.exe'
+            x64   = 'Release\x64\TrayVol.exe'
+            arm64 = 'Release\ARM64\TrayVol.exe'
+          }
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          foreach ($arch in $targets.Keys) {
+            $stage = Join-Path $env:RUNNER_TEMP "trayvol-$arch"
+            New-Item -ItemType Directory -Path $stage -Force | Out-Null
+            Copy-Item -Path $targets[$arch] -Destination $stage -Force
+            $zip = Join-Path $env:GITHUB_WORKSPACE "TrayVol_${arch}_${tag}.zip"
+            [System.IO.Compression.ZipFile]::CreateFromDirectory(
+              $stage, $zip,
+              [System.IO.Compression.CompressionLevel]::Optimal, $false)
+          }
+
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: "TrayVol_*.zip"
+
+      - name: Create changelog text
+        id: changelog_text
+        uses: dragonish/tag-changelog@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config_file: .github/scripts/tag-changelog-config.cjs
+
+      - name: Create release
+        uses: ncipollo/release-action@v1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          name: Release ${{ steps.package.outputs.version }}
+          prerelease: false
+          draft: false
+          artifacts: "TrayVol_*.zip"
+          body: ${{ steps.changelog_text.outputs.changes }}
