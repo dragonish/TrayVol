@@ -5,6 +5,7 @@
 #include <string>
 #include <windows.h>
 #include <shellapi.h>
+#include "MenuWindow.h"
 #include "StartupRegistry.h"
 
 class TrayIcon
@@ -20,7 +21,7 @@ public:
 private:
 	HWND hwnd;
 	NOTIFYICONDATA nid;
-	HMENU hMenu;
+	MenuWindow menu;
 	HICON hCurrentIcon;
 	StartupRegistry* sr;
 

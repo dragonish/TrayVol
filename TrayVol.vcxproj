@@ -30,12 +30,14 @@
     <ClCompile Include="AudioManager.cpp" />
     <ClCompile Include="AudioVolumeCallback.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="MenuWindow.cpp" />
     <ClCompile Include="RegistryHandler.cpp" />
     <ClCompile Include="StartupRegistry.cpp" />
     <ClCompile Include="TrayIcon.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AudioSession.h" />
+    <ClInclude Include="MenuWindow.h" />
     <ClInclude Include="RegistryHandler.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="StartupRegistry.h" />
@@ -118,6 +120,11 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup>
+    <Manifest>
+      <AdditionalManifestFiles>app.manifest</AdditionalManifestFiles>
+    </Manifest>
+  </ItemDefinitionGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">
     <OutDir>$(SolutionDir)\$(Configuration)\$(Platform)\</OutDir>
   </PropertyGroup>

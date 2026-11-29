@@ -18,6 +18,9 @@
     <ClCompile Include="Main.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="MenuWindow.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
     <ClCompile Include="TrayIcon.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
@@ -38,6 +41,9 @@
     <ClInclude Include="TrayIcon.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="MenuWindow.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="AudioSession.h">
       <Filter>头文件</Filter>
     </ClInclude>
@@ -55,6 +61,9 @@
     <ResourceCompile Include="Resource.rc">
       <Filter>资源文件</Filter>
     </ResourceCompile>
+    <Manifest Include="app.manifest">
+      <Filter>资源文件</Filter>
+    </Manifest>
   </ItemGroup>
   <ItemGroup>
     <Image Include="TrayVol.ico">

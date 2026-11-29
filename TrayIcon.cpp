@@ -52,6 +52,16 @@ namespace {
 		return (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255.0;
 	}
 
+	// Segoe Fluent Icons code points. Segoe MDL2 Assets, the Windows 10
+	// fallback, uses the same values for these three glyphs.
+	const wchar_t GLYPH_LINK = L'\xE71B';
+	const wchar_t GLYPH_LIGHTNING = L'\xE945';
+	const wchar_t GLYPH_POWER = L'\xE7E8';
+
+	std::wstring Glyph(wchar_t code) {
+		return std::wstring(1, code);
+	}
+
 } // namespace
 
 DWORD TrayIcon::ReadDword(const wchar_t* subKey, const wchar_t* value, DWORD fallback) {
@@ -154,16 +164,6 @@ TrayIcon::TrayIcon(HINSTANCE hInstance) {
 	GetModuleFileName(NULL, exePath, MAX_PATH);
 
 	sr = new StartupRegistry(L"TrayVol", exePath);
-
-	// Create context menu
-	hMenu = CreatePopupMenu();
-	std::wstring versionStr = GetVersionString();
-	AppendMenu(hMenu, MF_STRING, 2, L"GitHub");
-	AppendMenu(hMenu, MF_GRAYED, 3, (L"Version: " + versionStr).c_str());
-	AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
-	AppendMenu(hMenu, sr->GetStartupState() ? MF_CHECKED : MF_UNCHECKED, 4, L"Auto-start");
-	AppendMenu(hMenu, MF_SEPARATOR, 0, NULL);
-	AppendMenu(hMenu, MF_STRING, 1, L"Exit");
 }
 
 TrayIcon::~TrayIcon() {
@@ -358,27 +358,37 @@ HICON TrayIcon::CreateIconWithText(int volume, BOOL isMuted) {
 void TrayIcon::ShowContextMenu() {
 	POINT pt;
 	GetCursorPos(&pt);
-	SetForegroundWindow(nid.hWnd); // Ensure window is in front
-	TrackPopupMenu(hMenu, TPM_LEFTALIGN | TPM_BOTTOMALIGN | TPM_RIGHTBUTTON, pt.x, pt.y, 0, nid.hWnd, NULL);
+
+	// The menu is rebuilt for every show so the auto-start check reflects the
+	// registry even when it was changed outside of this process.
+	std::vector<MenuItem> items;
+	items.push_back(MenuItem(2, Glyph(GLYPH_LINK), L"GitHub"));
+	items.push_back(MenuItem(3, L"", L"Version: " + GetVersionString(), true));
+	items.push_back(MenuItem());
+
+	MenuItem startup(4, Glyph(GLYPH_LIGHTNING), L"Auto-start");
+	startup.checkable = true;
+	startup.checked = sr->GetStartupState();
+	items.push_back(startup);
+
+	items.push_back(MenuItem());
+	items.push_back(MenuItem(1, Glyph(GLYPH_POWER), L"Exit"));
+
+	const UINT command = menu.Show(nid.hWnd, items, pt);
+	if (command != 0) {
+		PostMessage(nid.hWnd, WM_COMMAND, command, 0);
+	}
 }
 
 void TrayIcon::ChangeStartup() {
 	if (sr->GetStartupState()) {
-		if (sr->RemoveStartup()) {
-			CheckMenuItem(hMenu, 4, MF_UNCHECKED);
-		}
-		else {
+		if (!sr->RemoveStartup()) {
 			MessageBox(NULL, L"Unable to remove startup configuration", L"Error", MB_OK);
-			return;
 		}
 	}
 	else {
-		if (sr->SetStartup()) {
-			CheckMenuItem(hMenu, 4, MF_CHECKED);
-		}
-		else {
+		if (!sr->SetStartup()) {
 			MessageBox(NULL, L"Unable to set startup on boot", L"Error", MB_OK);
-			return;
 		}
 	}
 }
