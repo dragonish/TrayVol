@@ -1,16 +1,7 @@
 #include "TrayIcon.h"
 #include "AudioSession.h"
 
-#pragma comment(lib, "gdiplus.lib")
-
-using namespace Gdiplus;
-
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-	GdiplusStartupInput gdiplusStartupInput;
-	ULONG_PTR gdiplusToken;
-
-	GdiplusStartup(&gdiplusToken, &gdiplusStartupInput, NULL);
-
 	TrayIcon trayIcon(hInstance);
 	AudioManager audioManager;
 
@@ -20,8 +11,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	audioManager.SetVolumeChangeCallback([&trayIcon](int volume, BOOL isMuted) {
 		trayIcon.UpdateVolumeIcon(volume, isMuted);
 		});
-
-	GdiplusShutdown(gdiplusToken);
 
 	MSG msg;
 	while (GetMessage(&msg, NULL, 0, 0)) {

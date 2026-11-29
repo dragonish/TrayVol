@@ -2,9 +2,9 @@
 #define TRAYICON_H
 
 #include <vector>
+#include <string>
 #include <windows.h>
 #include <shellapi.h>
-#include <gdiplus.h>
 #include "StartupRegistry.h"
 
 class TrayIcon
@@ -26,7 +26,7 @@ private:
 
 	HICON CreateIconWithText(int volume, BOOL isMuted);
 	static LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPAram);
-	wstring GetVersionString();
+	std::wstring GetVersionString();
 };
 
 #endif // TRAYICON_H

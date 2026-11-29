@@ -196,7 +196,7 @@ void TrayIcon::ChangeStartup() {
 	}
 }
 
-wstring TrayIcon::GetVersionString() {
+std::wstring TrayIcon::GetVersionString() {
 	DWORD verHandle = 0;
 	DWORD verSize = GetFileVersionInfoSize(L"TrayVol.exe", &verHandle);
 
